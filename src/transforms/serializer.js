@@ -20,8 +20,6 @@ class Parser extends FullPacketParser {
     const oldBuffer = deserialized.fullBuffer
     const newBuffer = serializer.createPacketBuffer({ name, params })
     if (!newBuffer.equals(oldBuffer)) {
-      const fs = require('fs')
-const { schemaVersion } = require('../options')
       fs.writeFileSync('new.bin', newBuffer)
       fs.writeFileSync('old.bin', oldBuffer)
       fs.writeFileSync('failed.json', JSON.stringify(params, (k, v) => typeof v === 'bigint' ? v.toString() : v, 2))
@@ -34,7 +32,7 @@ const { schemaVersion } = require('../options')
 function createProtocol (version) {
   version = schemaVersion(version)
   // Try and load from .js if available
-  try { require(`../../data/${version}/size.js`); return getProtocol(version) } catch {}
+  try { require(`../../data/${version}/size.js`); return getProtocol(version) } catch { }
 
   const protocol = require('minecraft-data')('bedrock_' + version).protocol
   const compiler = new ProtoDefCompiler()
