@@ -30,11 +30,16 @@ class Parser extends FullPacketParser {
 
 // Compiles the ProtoDef schema at runtime
 function createProtocol (version) {
+  const requestedVersion = version
   version = schemaVersion(version)
   // Try and load from .js if available
   try { require(`../../data/${version}/size.js`); return getProtocol(version) } catch { }
 
-  const protocol = require('minecraft-data')('bedrock_' + version).protocol
+  let protocol = require('minecraft-data')('bedrock_' + version).protocol
+  // 1.26.70 reuses the 1.26.60 schema plus its wire changes (see src/schemaPatches/v2259.js)
+  if (requestedVersion === '1.26.70') {
+    protocol = require('../schemaPatches/v2259').patch(JSON.parse(JSON.stringify(protocol)))
+  }
   const compiler = new ProtoDefCompiler()
   compiler.addTypesToCompile(protocol.types)
   compiler.addTypes(require('../datatypes/compiler-minecraft'))

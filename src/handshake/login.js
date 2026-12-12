@@ -1,10 +1,11 @@
 const JWT = require('jsonwebtoken')
 const { nextUUID } = require('../datatypes/util')
+const { schemaVersion } = require('../options')
 const { PUBLIC_KEY } = require('./constants')
 const algorithm = 'ES384'
 
 module.exports = (client, server, options) => {
-  const skinData = require('minecraft-data')('bedrock_' + options.version).defaultSkin
+  const skinData = require('minecraft-data')('bedrock_' + schemaVersion(options.version)).defaultSkin
   // TODO: Use feature or ver compare functions
   const protocolVersion = options.protocolVersion || 0
   const useOidcOfflineLogin = protocolVersion >= 944
